@@ -13,6 +13,11 @@ header h1{color:#327b9f}button.primary,button.active{box-shadow:0 2px 0 #67b3db}
 <p>请使用已获授权的公司账号登录。管理员可使用已登记的 Google 账号。</p>
 <button class="primary" id="googleLogin" type="button">使用 Google 登录</button>
 <button id="microsoftLogin" type="button" disabled aria-disabled="true">Microsoft 公司账号登录（待配置）</button>
+<hr style="margin:18px 0;border:0;border-top:1px solid #e7e1da">
+<p><strong>临时 Sales 测试登录</strong></p>
+<input id="testEmail" type="email" autocomplete="username" placeholder="测试账号邮箱" style="width:100%;margin:5px 0">
+<input id="testPassword" type="password" autocomplete="current-password" placeholder="测试账号密码" style="width:100%;margin:5px 0">
+<button id="testLogin" type="button">使用测试账号登录</button>
 <p id="authStatus" class="muted" aria-live="polite">正在检查登录状态…</p>
 </div>
 <style>#appShell{display:none}#authGate button{width:100%;margin:7px 0;padding:12px}</style>
@@ -42,6 +47,7 @@ document.getElementById('googleLogin').addEventListener('click',async()=>{
  const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});
  if(error)showError(error.message);
 });
+document.getElementById('testLogin').addEventListener('click',async()=>{const email=document.getElementById('testEmail').value.trim();const password=document.getElementById('testPassword').value;if(!email||!password){showError('请输入测试账号邮箱和密码。');return}status.textContent='正在登录测试账号…';const {error}=await supabase.auth.signInWithPassword({email,password});if(error)showError('测试账号登录失败：'+error.message)});
 // Microsoft OAuth is intentionally disabled until the Azure provider is configured in Supabase.
 document.getElementById('signOut').addEventListener('click',async()=>{
  await supabase.auth.signOut();location.reload();
