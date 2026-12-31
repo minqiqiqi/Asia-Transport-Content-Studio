@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Studio · Supabase 登录测试</title>
+<style>
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f6f7fb;color:#202536}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px}.wrap{max-width:560px;margin:7vh auto;background:#fff;border:1px solid #e7e9f0;border-radius:20px;padding:26px;box-shadow:0 12px 36px #1e293b0c}
+h1{font-size:23px;margin:0 0 8px}p{line-height:1.6;color:#626b7b}.muted{font-size:13px}.btn{width:100%;border:0;border-radius:12px;padding:14px 16px;background:#26344d;color:white;font-size:16px;font-weight:600;margin:12px 0;cursor:pointer}.btn.secondary{background:#e9edf4;color:#26344d}.status{padding:13px;border-radius:12px;background:#f3f5f9;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55;min-height:58px}.warn{background:#fff8e8;border:1px solid #f1dfb5;padding:12px;border-radius:12px;font-size:13px;line-height:1.55;color:#6b531d}button:disabled{opacity:.55}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Supabase Google 登录测试</h1>
+<p>这是独立测试页，不会修改 Content Studio 主页面，也不会读取或更改预约资料。</p>
+<div class="warn">请只使用已加入 Google OAuth 测试用户名单的账号。此页面会测试登录及调用 sync_my_profile()；如果数据库授权函数尚未正确配置，会显示错误，不会绕过权限。</div>
+<button class="btn" id="login">使用 Google 登录</button>
+<button class="btn secondary" id="check">检查当前登录状态</button>
+<button class="btn secondary" id="logout">退出测试账号</button>
+<h2 style="font-size:16px;margin:20px 0 8px">测试结果</h2>
+<div class="status" id="result">尚未测试。</div>
+<p class="muted">测试完成后，请把这里显示的结果截图发给协助人员。不要分享任何密码或 Secret Key。</p>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://wzwtzfnxixzsjdcywrdl.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_FcKQNYYaBry02mbcP_ue_Q_dIXgYnIT';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const result = document.getElementById('result');
+const login = document.getElementById('login');
+const check = document.getElementById('check');
+const logout = document.getElementById('logout');
+const show = value => { result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+
+async function inspectSession() {
+  show('正在检查登录状态…');
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error) { show('读取登录状态失败：' + error.message); return; }
+  if (!user) { show('目前没有登录的 Supabase 用户。'); return; }
+  show({ step: 'Google OAuth 登录成功', email: user.email, provider: user.app_metadata?.provider, user_id: user.id, profile_sync: '正在调用 sync_my_profile()…' });
+  const { data, error: rpcError } = await supabase.rpc('sync_my_profile');
+  if (rpcError) {
+    show({ step: 'OAuth 登录成功，但 profile 同步失败', email: user.email, provider: user.app_metadata?.provider, error: rpcError.message, hint: '请把此错误截图发回；不要自行修改权限或公开密钥。' });
+    return;
+  }
+  show({ step: 'OAuth 登录及 profile 同步调用成功', email: user.email, provider: user.app_metadata?.provider, profile_sync_result: data });
+}
+login.addEventListener('click', async () => {
+  login.disabled = true; show('正在跳转到 Google…');
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href.split('?')[0].split('#')[0] }
+  });
+  if (error) { show('启动 Google 登录失败：' + error.message); login.disabled = false; }
+});
+check.addEventListener('click', inspectSession);
+logout.addEventListener('click', async () => {
+  const { error } = await supabase.auth.signOut();
+  show(error ? '退出失败：' + error.message : '已退出测试账号。');
+});
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_IN') setTimeout(inspectSession, 250);
+});
+if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
+  setTimeout(inspectSession, 500);
+} else {
+  inspectSession();
+}
+</script>
+</body>
+</html>
