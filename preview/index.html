@@ -10,14 +10,8 @@ header h1{color:#327b9f}button.primary,button.active{box-shadow:0 2px 0 #67b3db}
 [hidden]{display:none!important}.event.design,.legend-design{background:#fbd5b0;color:#79421f}.topic-chips{display:flex;flex-wrap:wrap;gap:8px}.topic-chips label{position:relative;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;margin:0}.topic-chips input{position:absolute;opacity:0;width:1px;height:1px}.topic-chips label:has(input:checked){background:var(--soft);border-color:var(--accent);color:var(--accent)}.topic-chips label:has(input:focus-visible){outline:2px solid var(--accent)}.invalid-field{outline:2px solid #c03939!important;outline-offset:2px;border-radius:8px}.field-error{color:#b42323;font-size:13px;margin:6px 0 10px}#dateHint{display:block;margin:5px 0 10px}</style>
 <div id="authGate" style="max-width:520px;margin:7vh auto;padding:26px;background:#fffdfb;border:1px solid #e7e1da;border-radius:18px;box-shadow:0 8px 28px #29354b0d">
 <h2>Content Studio 登录</h2>
-<p>请选择登录方式。</p>
+<p>请使用 Google 账号登录。</p>
 <button class="primary" id="googleLogin" type="button">使用 Google 登录</button>
-<hr style="border:0;border-top:1px solid #e7e1da;margin:18px 0">
-<label for="salesEmail" style="display:block;margin:8px 0 4px">邮箱</label>
-<input id="salesEmail" type="email" autocomplete="username" placeholder="输入邮箱地址" style="width:100%">
-<label for="salesPassword" style="display:block;margin:12px 0 4px">密码</label>
-<input id="salesPassword" type="password" autocomplete="current-password" placeholder="输入密码" style="width:100%">
-<button id="emailLogin" type="button">使用邮箱登录</button>
 <p id="authStatus" class="muted" aria-live="polite">正在检查登录状态…</p>
 </div>
 <style>#appShell{display:none}#authGate button{width:100%;margin:7px 0;padding:12px}</style>
@@ -48,15 +42,6 @@ document.getElementById('googleLogin').addEventListener('click',async()=>{
  if(error)showError(error.message);
 });
 
-document.getElementById('emailLogin').addEventListener('click',async()=>{
- const email=document.getElementById('salesEmail').value.trim();
- const password=document.getElementById('salesPassword').value;
- if(!email||!password){showError('请输入邮箱和密码。');return}
- status.style.color='';
- status.textContent='正在验证邮箱与密码…';
- const {error}=await supabase.auth.signInWithPassword({email,password});
- if(error)showError('登录失败：'+error.message);
-});
 document.getElementById('signOut').addEventListener('click',async()=>{
  await supabase.auth.signOut();location.reload();
 });
