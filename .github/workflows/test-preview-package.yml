@@ -1,0 +1,30 @@
+name: Test branch preview package
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - supabase-integration-test
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+      - name: Validate required app files
+        run: |
+          test -s index.html
+          test -s auth-test.html
+          grep -q "supabaseClient" index.html
+          grep -q "applyAuthenticatedProfile" index.html
+      - name: Package test build
+        run: |
+          mkdir -p dist
+          cp index.html auth-test.html dist/
+          if [ -f README.md ]; then cp README.md dist/; fi
+          cd dist && zip -r ../asia-transport-content-studio-test.zip .
+      - name: Upload preview package
+        uses: actions/upload-artifact@v4
+        with:
+          name: asia-transport-content-studio-test
+          path: asia-transport-content-studio-test.zip
+          retention-days: 7
