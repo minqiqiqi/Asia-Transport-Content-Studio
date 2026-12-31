@@ -12,7 +12,7 @@ header h1{color:#327b9f}button.primary,button.active{box-shadow:0 2px 0 #67b3db}
 <h2>Content Studio 登录</h2>
 <p>请使用已获授权的公司账号登录。管理员可使用已登记的 Google 账号。</p>
 <button class="primary" id="googleLogin" type="button">使用 Google 登录</button>
-<button id="microsoftLogin" type="button">使用 Microsoft 公司账号登录</button>
+<button id="microsoftLogin" type="button" disabled aria-disabled="true">Microsoft 公司账号登录（待配置）</button>
 <p id="authStatus" class="muted" aria-live="polite">正在检查登录状态…</p>
 </div>
 <style>#appShell{display:none}#authGate button{width:100%;margin:7px 0;padding:12px}</style>
@@ -42,11 +42,7 @@ document.getElementById('googleLogin').addEventListener('click',async()=>{
  const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});
  if(error)showError(error.message);
 });
-document.getElementById('microsoftLogin').addEventListener('click',async()=>{
- status.textContent='正在前往 Microsoft 登录…';
- const {error}=await supabase.auth.signInWithOAuth({provider:'azure',options:{redirectTo:location.href.split('#')[0],scopes:'email'}});
- if(error)showError(error.message);
-});
+// Microsoft OAuth is intentionally disabled until the Azure provider is configured in Supabase.
 document.getElementById('signOut').addEventListener('click',async()=>{
  await supabase.auth.signOut();location.reload();
 });
