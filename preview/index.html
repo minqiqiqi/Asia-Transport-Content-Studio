@@ -38,7 +38,7 @@ async function finishLogin(){
 }
 document.getElementById('googleLogin').addEventListener('click',async()=>{
  status.textContent='正在前往 Google 登录…';
- const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});
+ const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0],queryParams:{prompt:'select_account'}}});
  if(error)showError(error.message);
 });
 
